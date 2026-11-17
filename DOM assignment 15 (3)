@@ -1,0 +1,49 @@
+// lab: lab-15
+// title: Events
+// Copied from the lab page. Keep these header lines and the ===== markers.
+
+// ===== problem 1: simple =====
+// Counter buttons (10 pts) — passed in browser
+let count = 0;
+  
+// your code here
+const dec = document.getElementById("dec");
+const inc = document.getElementById("inc");
+const reset = document.getElementById("reset");
+
+let countSpan = document.getElementById("count");
+
+dec.disabled = true;
+
+function decHandler(e) { 
+ if (count===0) { e.target.disabled = true; return; }
+ count--;
+ countSpan.textContent = count;
+}
+function incHandler(e) {
+ count++;
+ dec.disabled = false;
+ countSpan.textContent = count; 
+}
+function resetHandler(e) {
+ count = 0;
+ dec.disabled = true;
+ countSpan.textContent = count; 
+}
+
+reset.addEventListener("click", resetHandler);
+inc.addEventListener("click", incHandler);
+dec.addEventListener("click", decHandler);
+// ===== end problem 1 =====
+
+// ===== problem 2: moderate =====
+// Star rating (10 pts)
+document.getElementById("stars").addEventListener("click", e => {
+
+});
+// ===== end problem 2 =====
+
+// ===== problem 3: complex =====
+// Tag input (10 pts)
+// your code here
+// ===== end problem 3 =====
