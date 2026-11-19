@@ -5,8 +5,7 @@
 // ===== problem 1: simple =====
 // Counter buttons (10 pts) — passed in browser
 let count = 0;
-  
-// your code here
+
 const dec = document.getElementById("dec");
 const inc = document.getElementById("inc");
 const reset = document.getElementById("reset");
@@ -37,13 +36,48 @@ dec.addEventListener("click", decHandler);
 // ===== end problem 1 =====
 
 // ===== problem 2: moderate =====
-// Star rating (10 pts)
+// Star rating (10 pts) — passed in browser
 document.getElementById("stars").addEventListener("click", e => {
-
+  let clickedValue = e.target.dataset.value;
+  if (e.target===document.getElementById("stars")) { clickedValue = 1; }
+  document.getElementById("rating").textContent = clickedValue + " / 5";
+  for (const star of document.querySelectorAll(".star")) {
+    if (star.dataset.value<=clickedValue) { star.classList.add("on"); }
+    else { star.classList.remove("on"); }
+  }
 });
 // ===== end problem 2 =====
 
 // ===== problem 3: complex =====
 // Tag input (10 pts)
-// your code here
+const tags = document.getElementById("tags");
+
+let count = 0;
+
+document.getElementById("tag").addEventListener("keydown", e => {
+  if (e.key==="Enter"||e.key===",") {
+    e.preventDefault();
+    // only add newText to tags if not already present & if not blank
+    let newText = e.target.value.trim().toLowerCase();
+    
+
+    let duplicate = false;
+    let blank = false;
+    
+    if (newText==="") { blank = true; }
+    for (const tag of document.querySelectorAll("span .tag")) {
+     if (tag.textContent+" "===newText) { duplicate = true; return; }
+    }
+    
+    e.target.value="";
+    if (duplicate||blank) { return; }
+    tags.insertAdjacentHTML("beforeend", `<span class="tag">`+newText+` <button class="x">×</button></span>`);
+  }
+});
+
+
+
+tags.addEventListener("click", e => {
+  e.target.parentElement.remove();
+});
 // ===== end problem 3 =====
