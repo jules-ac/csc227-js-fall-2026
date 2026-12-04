@@ -14,30 +14,26 @@ let countSpan = document.getElementById("count");
 
 dec.disabled = true;
 
-function decHandler(e) { 
- if (count===0) { e.target.disabled = true; return; }
- count--;
- countSpan.textContent = count;
-}
-function incHandler(e) {
- count++;
- dec.disabled = false;
- countSpan.textContent = count; 
-}
-function resetHandler(e) {
+reset.addEventListener("click", function(e) {
  count = 0;
  dec.disabled = true;
  countSpan.textContent = count; 
-}
+});
 
-reset.addEventListener("click", resetHandler);
-inc.addEventListener("click", incHandler);
-dec.addEventListener("click", decHandler);
+dec.addEventListener("click", function(e) {
+  if (count===0) { e.target.disabled = true; return; }
+  countSpan.textContent = --count;
+});
+
+inc.addEventListener("click", function(e) {
+  dec.disabled = false;
+  countSpan.textContent = ++count;
+});
 // ===== end problem 1 =====
 
 // ===== problem 2: moderate =====
 // Star rating (10 pts) — passed in browser
-document.getElementById("stars").addEventListener("click", e => {
+document.getElementById("stars").addEventListener("click", function(e) {
   let clickedValue = e.target.dataset.value;
   if (e.target===document.getElementById("stars")) { clickedValue = 1; }
   document.getElementById("rating").textContent = clickedValue + " / 5";
@@ -49,35 +45,36 @@ document.getElementById("stars").addEventListener("click", e => {
 // ===== end problem 2 =====
 
 // ===== problem 3: complex =====
+// Tag input (10 pts) — passed in browser
 // Tag input (10 pts)
 const tags = document.getElementById("tags");
 
 let count = 0;
 
-document.getElementById("tag").addEventListener("keydown", e => {
+document.getElementById("tag").addEventListener("keydown", function(e) {
   if (e.key==="Enter"||e.key===",") {
     e.preventDefault();
-    // only add newText to tags if not already present & if not blank
     let newText = e.target.value.trim().toLowerCase();
+    e.target.value="";
     
-
     let duplicate = false;
     let blank = false;
     
     if (newText==="") { blank = true; }
-    for (const tag of document.querySelectorAll("span .tag")) {
-     if (tag.textContent+" "===newText) { duplicate = true; return; }
+    for (const tag of document.querySelectorAll(".tag")) {
+     let cleanedText = tag.textContent.trim().toLowerCase();
+     if (cleanedText.substring(0,cleanedText.length-2)===newText) { duplicate = true; }
     }
-    
-    e.target.value="";
+
     if (duplicate||blank) { return; }
+    
     tags.insertAdjacentHTML("beforeend", `<span class="tag">`+newText+` <button class="x">×</button></span>`);
+    document.querySelector("#count").textContent = ++count;
   }
 });
 
-
-
-tags.addEventListener("click", e => {
+tags.addEventListener("click", function(e) {
   e.target.parentElement.remove();
+  document.querySelector("#count").textContent = --count;
 });
 // ===== end problem 3 =====
