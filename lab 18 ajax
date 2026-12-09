@@ -1,0 +1,76 @@
+// lab: lab-18
+// title: Ajax
+// Copied from the lab page. Keep these header lines and the ===== markers.
+
+// ===== problem 1: simple =====
+// Who owns this to-do? (10 pts) — passed in browser
+function getUserId(todoId, callback) {
+  let req = new XMLHttpRequest();
+  req.open("GET", `https://jsonplaceholder.typicode.com/todos/${todoId}`, true);
+  req.send();
+  
+  req.addEventListener("load", function(e) {
+    const userId = JSON.parse(e.target.responseText).userId;
+    if (e.target.status>=400) { callback(null); }
+    else { callback(userId); }
+  });
+}
+// ===== end problem 1 =====
+
+// ===== problem 2: moderate =====
+// Several requests, results in order (10 pts) — passed in browser
+function getTitles(ids, callback) {
+  if (ids.length===0) { callback([]); return; }
+
+  const titles = new Array(ids.length);
+  let finishedReqCount = 0;
+
+  for (let i=0;i<ids.length;i++) {
+    const req = new XMLHttpRequest();
+    let id = ids[i];
+    req.open("GET",`https://jsonplaceholder.typicode.com/todos/${id}`, true);
+    req.send();
+    
+    req.addEventListener("load", function(e) {
+        titles[i] = JSON.parse(e.target.responseText).title;
+        finishedReqCount++;
+        if (finishedReqCount===ids.length) { callback(titles); }
+    });
+  }
+}
+// ===== end problem 2 =====
+
+// ===== problem 3: complex =====
+// The weather page, complete (10 pts) — passed in browser
+document.getElementById("getWeatherBtn").addEventListener("click", () => {
+  const req = new XMLHttpRequest();
+  
+  const lat = document.querySelector("#lat").value;
+  const long = document.querySelector("#long").value;
+  const timeout = document.querySelector("#timeout").value;  
+  
+  req.open("GET", `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${long}&hourly=temperature_2m`);
+  req.timeout = timeout;
+  req.send();
+  
+  req.addEventListener("load", function(e) {
+    if (e.target.status>=400) {
+      document.querySelector("#error").textContent = "error: status = "+e.target.status;
+      document.querySelector("#curTemp").textContent = "";
+    } else {
+      document.querySelector("#error").textContent = "";
+      const temp = JSON.parse(e.target.responseText).hourly.temperature_2m.at(-1);
+      document.querySelector("#curTemp").textContent = "Current temp is "+temp+" C";
+  }
+    });
+  req.addEventListener("timeout", function(e) {
+    document.querySelector("#error").textContent = "timeout";
+    document.querySelector("#curTemp").textContent = "";
+  });
+  
+  req.addEventListener("error", function(e) {
+    document.querySelector("#error").textContent = "error";
+    document.querySelector("#curTemp").textContent = "";
+  });
+});
+// ===== end problem 3 =====
